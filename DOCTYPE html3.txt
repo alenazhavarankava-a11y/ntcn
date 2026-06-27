@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест «Где вы потеряли себя?»</title>
+
+<style>
+:root{
+    --bone:#F0EBE0;
+    --black:#1A1A1A;
+    --burgundy:#7D1B2A;
+    --anthracite:#2A2A2A;
+    --white:#FFFFFF;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    background:var(--bone);
+    color:var(--black);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;
+    min-height:100vh;
+}
+
+.container{
+    width:92%;
+    max-width:700px;
+    margin:0 auto;
+    padding:40px 0 60px;
+}
+
+.card{
+    background:rgba(255,255,255,.7);
+    backdrop-filter:blur(8px);
+    border-radius:28px;
+    padding:32px;
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+}
+
+.hidden{
+    display:none;
+}
+
+h1,h2{
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;
+    color:var(--burgundy);
+    text-align:center;
+}
+
+h1{
+    font-size:40px;
+    margin-bottom:18px;
+}
+
+h2{
+    font-size:34px;
+    margin-bottom:20px;
+}
+
+.subtitle{
+    text-align:center;
+    color:var(--anthracite);
+    font-size:17px;
+    margin-bottom:35px;
+}
+
+.start-btn,
+.answer-btn,
+.result-btn{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    background:var(--burgundy);
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+    transition:.25s;
+    margin-top:15px;
+}
+
+.start-btn:hover,
+.answer-btn:hover,
+.result-btn:hover{
+    opacity:.92;
+}
+
+.progress{
+    width:100%;
+    height:8px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:30px;
+}
+
+.progress-fill{
+    width:0;
+    height:100%;
+    background:var(--burgundy);
+    transition:.3s;
+}
+
+.question-number{
+    text-align:center;
+    color:#666;
+    margin-bottom:18px;
+}
+
+.question{
+    text-align:center;
+    font-size:24px;
+    font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;
+    margin-bottom:30px;
+}
+
+.answers{
+    display:grid;
+    gap:14px;
+}
+
+.answer-btn{
+    background:white;
+    color:var(--black);
+    border:1px solid rgba(125,27,42,.2);
+}
+
+.answer-btn:hover{
+    background:var(--burgundy);
+    color:white;
+}
+
+.result-section{
+    margin-bottom:22px;
+}
+
+.result-title{
+    color:var(--burgundy);
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+.reminder{
+    background:var(--bone);
+    border-left:4px solid var(--burgundy);
+    padding:18px;
+    border-radius:14px;
+    margin-top:30px;
+}
+
+.footer{
+    text-align:center;
+    margin-top:40px;
+    padding-top:35px;
+    border-top:1px solid rgba(125,27,42,.2);
+}
+
+.footer p{
+    margin-bottom:18px;
+}
+
+.footer a{
+    color:var(--burgundy);
+    text-decoration:none;
+    font-weight:600;
+}
+
+.footer a:hover{
+    text-decoration:underline;
+}
+
+@media(max-width:600px){
+
+    .container{
+        width:90%;
+        padding-top:25px;
+    }
+
+    h1{
+        font-size:32px;
+    }
+
+    h2{
+        font-size:28px;
+    }
+
+    .card{
+        padding:24px;
+    }
+
+    .question{
+        font-size:22px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Старт -->
+    <div id="startScreen" class="card">
+
+        <h1>✨ Где вы потеряли себя?</h1>
+
+        <div class="subtitle">
+            Иногда кризис — это не конец, а приглашение вернуться к себе.
+            Ответьте на несколько вопросов и узнайте, какая сфера вашей жизни сейчас больше всего нуждается в заботе и переменах.
+        </div>
+
+        <button class="start-btn" onclick="startTest()">
+            Начать тест
+        </button>
+
+    </div>
+
+    <!-- Тест -->
+    <div id="quizScreen" class="card hidden">
+
+        <div class="progress">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-number" id="questionNumber"></div>
+
+        <div class="question" id="questionText"></div>
+
+        <div class="answers">
+            <button class="answer-btn" onclick="answer(1)">Совсем не про меня</button>
+            <button class="answer-btn" onclick="answer(2)">Иногда</button>
+            <button class="answer-btn" onclick="answer(3)">Часто</button>
+            <button class="answer-btn" onclick="answer(4)">Почти всегда</button>
+        </div>
+
+    </div>
+
+    <!-- Результат -->
+    <div id="resultScreen" class="card hidden">
+
+        <h2 id="resultName"></h2>
+
+        <div class="result-section">
+            <div class="result-title">Что происходит</div>
+            <div id="resultText"></div>
+        </div>
+
+        <div class="result-section">
+            <div class="result-title">Что поможет прямо сейчас</div>
+            <div id="resultHelp"></div>
+        </div>
+
+        <div class="result-section">
+            <div class="result-title">Главный вопрос</div>
+            <div id="resultQuestion"></div>
+        </div>
+
+        <div class="reminder">
+            💫 Вы не сломаны.<br>
+            Вы просто проходите свой этап перемен.
+        </div>
+
+        <button class="result-btn" onclick="restartTest()">
+            Пройти тест ещё раз
+        </button>
+
+        <div class="footer">
+
+            <p>
+                Хотите глубже?<br>
+                Иногда один честный разговор помогает увидеть то, что вы не замечали годами.
+            </p>
+
+            <p>
+                ✍️ Напишите мне:<br>
+                <a href="https://t.me/AlenaZhavarankava" target="_blank">
+                    @AlenaZhavarankava
+                </a>
+            </p>
+
+            <p>
+                ✨ Больше подсказок, астропрогнозов и практик:
+            </p>
+
+            <p>
+                <a href="https://t.me/Lerchetaro" target="_blank">
+                    Перейти в канал
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const questions = [
+"Вы часто чувствуете усталость, даже после отдыха?",
+"Вам кажется, что живёте больше для других, чем для себя?",
+"Вы терпите ситуацию, которая давно не делает вас счастливой?",
+"Вы не понимаете, чего хотите именно вы?",
+"В отношениях вы чаще отдаёте, чем получаете?",
+"Вы часто тревожитесь о будущем?",
+"Вы давно откладываете важные перемены?",
+"Вы чувствуете, что застряли?",
+"Вас перестало радовать то, что раньше вдохновляло?",
+"Вы постоянно думаете о деньгах и чувствуете напряжение?",
+"Вам сложно просить помощи?",
+"Иногда вам хочется всё начать сначала?"
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function startTest(){
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    showQuestion();
+}
+
+function showQuestion(){
+
+    document.getElementById('questionNumber').innerText =
+        `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+
+    document.getElementById('questionText').innerText =
+        questions[currentQuestion];
+
+    const progress =
+        ((currentQuestion) / questions.length) * 100;
+
+    document.getElementById('progressFill').style.width =
+        progress + "%";
+}
+
+function answer(value){
+
+    score += value;
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult(){
+
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+
+    let title = "";
+    let text = "";
+    let help = "";
+    let question = "";
+
+    if(score <= 22){
+
+        title = "✨ Потеря ресурса";
+
+        text = "Вы слишком долго были сильной и заботились обо всех, кроме себя. Ваше состояние говорит о накопленной усталости и внутреннем истощении.";
+
+        help = "Замедлиться, перестать требовать от себя невозможного и вернуть в жизнь заботу о себе.";
+
+        question = "Где я давно не выбираю себя?";
+    }
+
+    else if(score <= 32){
+
+        title = "✨ Кризис отношений";
+
+        text = "Вы потеряли часть себя в отношениях или слишком долго терпите то, что больше не делает вас счастливой.";
+
+        help = "Вернуть себе право чувствовать, говорить о своих желаниях и выстраивать границы.";
+
+        question = "Что я больше не готова принимать в своей жизни?";
+    }
+
+    else if(score <= 40){
+
+        title = "✨ Денежный и жизненный потолок";
+
+        text = "Вы устали жить в напряжении и ощущаете, что способны на большее, но что-то удерживает вас на месте.";
+
+        help = "Пересмотреть свои убеждения, разрешить себе больше и выйти из сценария постоянного выживания.";
+
+        question = "Что я запрещаю себе иметь?";
+    }
+
+    else {
+
+        title = "✨ Большая трансформация";
+
+        text = "Вы завершаете важный этап жизни. Это не конец и не ошибка. Это приглашение начать новую главу своей истории.";
+
+        help = "Не цепляться за прошлое и позволить себе перемены, которые давно назрели.";
+
+        question = "Если бы мне не было страшно, что бы я выбрала?";
+    }
+
+    document.getElementById('resultName').innerText = title;
+    document.getElementById('resultText').innerText = text;
+    document.getElementById('resultHelp').innerText = help;
+    document.getElementById('resultQuestion').innerText = question;
+}
+
+function restartTest(){
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+
+    showQuestion();
+}
+</script>
+
+</body>
+</html>
